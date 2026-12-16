@@ -1,0 +1,35 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/permissions-schema.json",
+  // Bloqueos para los agentes (ADR-ST-009). Son ayuda: lo que obliga vive en el CI y en la protección de main.
+  // Codex solo entiende palabras literales seguidas de " *" en las reglas de Bash.
+  "permission": {
+    "bash": {
+      "rm -rf *": "deny",
+      "git push --force *": "deny",
+      "git push -f *": "deny",
+      "git push origin main": "deny",
+      "git push origin main *": "deny",
+      "gh pr merge *": "deny"
+    },
+    "edit": {
+      ".github/workflows/**": "deny",
+      ".env*": "deny",
+      ".dev.vars": "deny"
+    },
+    "read": {
+      ".env*": "deny",
+      ".dev.vars": "deny"
+    }
+  },
+  // Claude Code: tampoco puede leer fuera del repo (Codex no admite este patrón).
+  // Esta sección reemplaza la lectura común, no se suma: por eso repite .env* y .dev.vars.
+  "claudecode": {
+    "permission": {
+      "read": {
+        ".env*": "deny",
+        ".dev.vars": "deny",
+        "../**": "deny"
+      }
+    }
+  }
+}
