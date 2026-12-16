@@ -1,0 +1,99 @@
+# Desarrollo local (ADR-ST-008). Uso: make up
+name: mvp-starter
+
+x-worker: &worker
+  build: ./api
+  working_dir: /repo/api
+  volumes:
+    - .:/repo
+    - /repo/api/node_modules
+    - d1-state:/state
+  # .venv vive en la imagen (/opt/venv). .venv-workers y python_modules quedan en api/, ignorados por
+  # git: pywrangler los borra y los recrea, y Docker no deja borrar un punto de montaje.
+
+x-node: &node
+  image: node:22-bookworm-slim
+  working_dir: /repo/web
+  volumes:
+    - .:/repo
+    - /repo/web/node_modules
+
+services:
+  build-web:
+    <<: *node
+    command: sh -c "npm ci && npm run build"
+
+  migrate:
+    <<: *worker
+    command: uv run pywrangler d1 migrations apply mvp-starter --local --persist-to /state
+
+  api:
+    <<: *worker
+    command: uv run pywrangler dev --ip 0.0.0.0 --port 8787 --persist-to /state
+    ports: ["${API_PORT:-8787}:8787"]
+    depends_on:
+      build-web: { condition: service_completed_successfully }
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    <<: *node
+    environment:
+      API_URL: http://api:8787
+      VITE_POLLING: ${VITE_POLLING:-}
+    command: sh -c "npm ci && npm run dev"
+    ports: ["${WEB_PORT:-5173}:5173"]
+    depends_on: [api]
+
+  # --- Pruebas (perfil e2e, ADR-ST-011) ---------------------------------------------------------
+
+  # El Worker tal como queda desplegado, con reloj fijo y una base propia que se recrea en cada corrida.
+  app:
+    <<: *worker
+    profiles: [e2e]
+    volumes:
+      - .:/repo
+      - /repo/api/node_modules
+      - d1-e2e:/state
+    command: >-
+      sh -c "uv run pywrangler d1 migrations apply mvp-starter --local --persist-to /state &&
+      uv run pywrangler dev --ip 0.0.0.0 --port 8787 --persist-to /state
+      --var RELOJ_FIJO:${RELOJ_FIJO:-2026-12-01T12:00:00Z}"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8787/api/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 30s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      build-web: { condition: service_completed_successfully }
+
+  # pytest-bdd, Playwright y Schemathesis. Comparte la red de app para entrar por localhost:
+  # el navegador solo guarda una cookie Secure por http en localhost (ADR-ST-008).
+  e2e:
+    build: ./tests
+    profiles: [e2e]
+    network_mode: "service:app"
+    working_dir: /repo/tests
+    volumes:
+      - .:/repo
+    command: uv run pytest
+    depends_on:
+      app: { condition: service_healthy }
+
+  # ZAP en modo API desde el contrato. -I: los avisos no fallan; las fallas sí.
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    profiles: [e2e]
+    network_mode: "service:app"
+    volumes:
+      - ./tests/zap:/zap/wrk:rw
+    environment:
+      ZAP_AUTH_HEADER: ${ZAP_AUTH_HEADER:-}
+      ZAP_AUTH_HEADER_VALUE: ${ZAP_AUTH_HEADER_VALUE:-}
+    command: zap-api-scan.py -t http://localhost:8787/api/openapi.json -f openapi -I -r reporte.html -J reporte.json
+    depends_on:
+      app: { condition: service_healthy }
+
+volumes:
+  d1-state:
+  d1-e2e:

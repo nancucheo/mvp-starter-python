@@ -1,0 +1,40 @@
+# Actualizaciones de dependencias con 7 días de espera (ADR-ST-009).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/api", "/web"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: uv
+    directories: ["/api", "/tests"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directories: ["/api", "/tests"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      # Node se queda en la LTS del proyecto (22); un cambio de versión mayor se decide a mano.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+      # workers-py exige uv >= 0.13.4 y < 0.13.10 (spike de sd-test, ADR-ST-007).
+      # Se bloquea por rango y no por tipo de subida: 0.13.9 → 0.13.10 es un parche.
+      - dependency-name: "*astral-sh/uv"
+        versions: [">= 0.13.10"]
+      # La imagen y playwright en tests/pyproject.toml van en la misma versión: se actualizan juntas, a mano.
+      - dependency-name: "*playwright/python"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

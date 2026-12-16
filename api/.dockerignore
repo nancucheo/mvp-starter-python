@@ -1,0 +1,7 @@
+node_modules
+.venv
+.venv-workers
+python_modules
+.wrangler
+state
+.dev.vars

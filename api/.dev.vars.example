@@ -1,0 +1,2 @@
+# Copia este archivo a .dev.vars (ignorado por git). Secretos solo para desarrollo local.
+# Ejemplo: NOMBRE_DEL_SECRETO=valor-solo-para-local
