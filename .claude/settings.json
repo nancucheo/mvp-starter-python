@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push origin main *)",
+      "Bash(git push origin main)",
+      "Bash(rm -rf *)",
+      "Edit(.dev.vars)",
+      "Edit(.env*)",
+      "Edit(.github/workflows/**)",
+      "Read(../**)",
+      "Read(.dev.vars)",
+      "Read(.env*)"
+    ]
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/agentes/post-edicion.sh\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

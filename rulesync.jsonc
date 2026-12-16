@@ -1,0 +1,17 @@
+{
+  "$schema": "https://github.com/dyoshikawa/rulesync/releases/latest/download/config-schema.json",
+  "targets": ["claudecode", "codexcli", "antigravity-cli"],
+  // rules: CLAUDE.md y AGENTS.md · skills · mcp: Context7 · permissions: bloqueos (ADR-ST-009)
+  // antigravity-cli (agy): lee AGENTS.md y .agents/skills; aquí suma .agents/mcp_config.json y
+  // .agents/hooks.json. Sus permisos solo existen en el ámbito global: en el repo no se generan.
+  // hooks: ruff y mypy después de cada edición de Python en api/ (ADR-ST-009)
+  "features": ["rules", "skills", "mcp", "permissions", "hooks"]
+  // Skills de otros repos, fijadas a un tag (ADR-ST-017). Un producto agrega, por ejemplo:
+  // "sources": [
+  //   {
+  //     "source": "nancucheo/skills-tools@v1.0.0",
+  //     "skills": ["mvp-lean-inception", "mvp-prototype", "mvp-to-specs"]
+  //   }
+  // ]
+  // y corre npm run skills:install (escribe rulesync.lock) y npm run skills:generate.
+}

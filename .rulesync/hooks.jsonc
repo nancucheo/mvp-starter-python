@@ -1,0 +1,13 @@
+{
+  // Hooks de los agentes (ADR-ST-009). Son ayuda: lo que obliga vive en el CI.
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|apply_patch",
+        "command": "bash \"$(git rev-parse --show-toplevel)/scripts/agentes/post-edicion.sh\"",
+        "timeout": 120
+      }
+    ]
+  }
+}

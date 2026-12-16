@@ -1,0 +1,82 @@
+schema: spec-driven
+
+context: |
+  Language: Español
+  All artifacts must be written in Español.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Fuentes del proyecto (léelas antes de escribir un artefacto):
+  - Decisiones: índice en docs/DECISIONS.md. Del producto: ADR-NNN en docs/decisions/NNNN-*.md. Del
+    starter: ADR-ST-NNN en docs/decisions/starter/NNNN-*.md (formato MADR, ADR-ST-001).
+    Aceptada = obligatoria, y sus "Reglas para agentes" se cumplen siempre. Propuesta = contexto.
+    Reemplazada = historia.
+  - Supuestos (S-NN): en docs/DECISIONS.md.
+  - Alcance del MVP: la última versión cerrada de docs/mvps/MVP<NN>-…/MVP<NN>-…-v<N>.md (personas
+    P-NN, journeys J-NN, features F-NN, olas, canvas y glosario), y su prototipo-v<N>/README.md.
+  Si un artefacto choca con una decisión Aceptada, no lo resuelvas: detente y propón una decisión nueva
+  que la reemplace, con docs/decisions/adr-template.md.
+
+rules:
+  proposal:
+    - En Why, cita el archivo del MVP (id y versión) y los objetivos O-NN que
+      mueve el change.
+    - En Impact, nombra las decisiones (ADR-NNN y ADR-ST-NNN) que el change toca.
+  specs:
+    - Cada requisito cita su fuente al final, entre paréntesis (F-NN · J-NN ·
+      paso N, o ADR-NNN si la regla de negocio sale de una decisión).
+    - Usa los términos del glosario del archivo del MVP.
+  design:
+    - En Decisions, registra solo decisiones técnicas que afectan a este change,
+      con sus alternativas.
+    - Si una decisión afecta a más de un change, o es de producto o de negocio,
+      no la dejes aquí. Propón un archivo nuevo en docs/decisions/ con
+      adr-template.md, agrégalo al índice docs/DECISIONS.md y referencia su ID.
+    - Incluye la sección "Chequeo contra DECISIONS.md", con una tabla de las
+      decisiones aceptadas (ADR-NNN y ADR-ST-NNN) que toca el change y cómo
+      las respeta.
+    - Antes de escribirlo, lee la skill dev-backend-python si el change toca
+      api/ y dev-frontend-react si toca web/. Usa sus patrones por defecto
+      (repositorio + servicio, TanStack Query; ADR-ST-013, ADR-ST-016); si eliges
+      otro, explica por qué en Decisions.
+  tasks:
+    - Agrupa las tareas por capa (dominio, repositorio, servicio, rutas, front)
+      y nombra en cada grupo la skill que se aplica (dev-backend-python o
+      dev-frontend-react).
+
+operations:
+  apply:
+    guidance:
+      - Antes de escribir código, carga la skill dev-backend-python para api/ y
+        dev-frontend-react para web/, y cumple sus reglas (incluida la consulta
+        a Context7 con la versión del lockfile).
+      - Haz commits según ADR-ST-002 (Conventional Commits, con Refs ADR-NNN o ADR-ST-NNN y
+        Assisted-by).
+skillsScope: project
+
+# Hooks del ciclo de vida (ADR-ST-011). OpenSpec no ejecuta nada: le indica al agente qué hacer.
+lifecycle:
+  actions:
+    escribir-aceptacion:
+      title: Escribir las pruebas de aceptación del change
+      description: Escenarios Gherkin por cada Scenario de los delta specs, antes del código
+      instructions: |
+        Por cada Scenario de los delta specs del change, agrega o modifica un escenario en
+        tests/aceptacion/<capacidad>.feature (palabras clave en inglés, texto en español), con datos de
+        ejemplo concretos y las etiquetas @CP-NN, @F-NN, @O-NN y @change-<nombre-del-change>.
+        Crea los step definitions que falten. Si el change modifica un requisito, modifica su escenario:
+        no dejes el viejo. Usa el reloj inyectado; nunca la hora del sistema.
+    correr-aceptacion:
+      title: ¿Corremos las pruebas de aceptación?
+      description: Las del change y las de las capacidades que toca
+      instructions: |
+        Corre las pruebas de aceptación filtrando por la etiqueta @change-<nombre-del-change> y después
+        las suites de las capacidades que lista el proposal
+        (make acceptance MARCAS="change-<nombre> or <capacidad>"). Informa cuántas pasaron y
+        cuáles fallaron. El CI corre todas las suites igual, se acepte o no esta acción.
+  triggers:
+    - on: change.apply.before
+      action: escribir-aceptacion
+      mode: auto
+    - on: change.apply.completed
+      action: correr-aceptacion
+      mode: suggest
