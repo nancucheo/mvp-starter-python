@@ -40,8 +40,10 @@ reutiliza, dónde vive y cómo se conecta.
   `20-producto.md`, sin editar la del starter. Las reglas del método MVP (fuentes de verdad, citas a
   F-NN y O-NN) quedan en el starter, porque viven sobre todo en `openspec/config.yaml`, que es un solo
   archivo.
-- **Skills de producto:** el producto declara `skills-tools` en `rulesync.jsonc` (`sources`, con
-  `owner/repo@tag`) y corre `npx rulesync install`. `.rulesync/**/.curated/` no se sube; el CI corre
+- **Skills de producto:** el producto declara `skills-tools` en `rulesync.jsonc` (`sources`, con el
+  transporte `git` y `ref` = un tag) y corre `npx rulesync install`. El transporte `git` no usa la API
+  de GitHub: no depende de un token ni de su límite de consultas (verificado en el ensayo de arranque del
+  2026-12-16; el transporte `github` chocó con ese límite sin token). `.rulesync/**/.curated/` no se sube; el CI corre
   `npx rulesync install --frozen` antes de `skills:check`.
 - **Decisiones del producto:** el producto crea su propia skill de registro (`decisions-record`) después de
   instalar las `mvp-*`; registra en `docs/DECISIONS.md` las «Decisiones para registrar» del MVP, citadas
