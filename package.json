@@ -1,0 +1,21 @@
+{
+  "name": "mvp-starter",
+  "private": true,
+  "description": "Starter para MVP: Python (FastAPI) y React + TypeScript en un Worker de Cloudflare",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "skills:install": "rulesync install",
+    "skills:generate": "rulesync generate",
+    "skills:check": "rulesync generate --check",
+    "specs:validate": "openspec validate --all --strict"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.1",
+    "rulesync": "48.0.0"
+  },
+  "overrides": {
+    "skills": "1.11.0"
+  }
+}

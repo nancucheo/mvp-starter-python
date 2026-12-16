@@ -1,0 +1,12 @@
+# Matriz de permisos (ADR-ST-011): persona × acción × estado del recurso → código HTTP esperado.
+# Los casos los agrega el producto, uno por regla de permisos. Para recorrerla, el producto define cómo
+# se inicia sesión en el fixture `iniciar_sesion` de tests/seguridad/conftest.py. Formato de cada caso:
+#
+#   - id: CP-NN
+#     persona: <id de una persona de ejemplo>   # quién inicia sesión; null = sin sesión
+#     metodo: GET
+#     ruta: /api/<recurso>/<id>
+#     cuerpo: null                               # opcional, JSON
+#     esperado: 404                              # código HTTP esperado
+#     porque: <la regla que prueba>
+casos: []

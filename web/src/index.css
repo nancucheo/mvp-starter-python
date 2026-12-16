@@ -1,0 +1,10 @@
+/* Estilos base neutros. Si el producto define docs/DESIGN-SYSTEM.md, sus tokens van aquí. */
+:root {
+  font-family: system-ui, sans-serif;
+  color: #161616;
+  background: #f4f4f4;
+}
+
+body {
+  margin: 0;
+}

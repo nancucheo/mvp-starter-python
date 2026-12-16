@@ -1,0 +1,24 @@
+{
+  // Un solo Worker: API en Python y front como static assets (ADR-ST-007).
+  "name": "mvp-starter",
+  "main": "src/entry.py",
+  // La compatibility_date decide la versión de Python del Worker (spike de sd-test, ADR-ST-007).
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mvp-starter",
+      // Se reemplaza por el id real al crear la base remota (paso 5, deploy). En local no importa.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

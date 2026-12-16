@@ -1,0 +1,23 @@
+[project]
+name = "mvp-starter-pruebas"
+version = "0.1.0"
+description = "Pruebas de aceptación, E2E y seguridad contra el servicio app (ADR-ST-011)"
+requires-python = ">=3.12"
+# playwright fijo en la versión de la imagen mcr.microsoft.com/playwright/python (mismos navegadores).
+dependencies = [
+  "pytest",
+  "pytest-bdd",
+  "pytest-playwright",
+  "playwright==1.66.0",
+  "pyyaml",
+  "schemathesis",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["aceptacion", "seguridad"]
+bdd_features_base_dir = "aceptacion"
+# El navegador entra por localhost: ahí acepta cookies Secure por http (ADR-ST-008).
+base_url = "http://localhost:8787"
+addopts = "--browser chromium"
+# Las etiquetas de Gherkin (@CP-NN, @F-NN, @change-...) se vuelven marcas dinámicas de pytest.
+filterwarnings = ["ignore::pytest.PytestUnknownMarkWarning"]

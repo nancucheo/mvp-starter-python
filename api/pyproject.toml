@@ -1,0 +1,98 @@
+[project]
+name = "mvp-starter-api"
+version = "0.1.0"
+description = "API del MVP Starter: FastAPI en Python Workers (ADR-ST-007)"
+requires-python = ">=3.12"
+# Lo que va en [project].dependencies se empaqueta en el Worker (Pyodide). Solo Python puro o incluido en Pyodide.
+dependencies = ["fastapi"]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+    "pytest",
+    "pytest-cov",
+    "httpx2",
+    "ruff",
+    "mypy",
+    "import-linter",
+]
+
+# --- Calidad (ADR-ST-009) -------------------------------------------------------
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E, F: errores; S: seguridad; catálogo de Clean Code: PLR0913 (máx. 3 argumentos), C901 (complejidad),
+# PLR2004 (números mágicos), ERA001 (código comentado), N (nombres), ARG (argumentos sin uso), B, SIM.
+# Los límites entre módulos y la pureza del dominio los revisa import-linter (ADR-ST-012), más abajo.
+select = ["E", "F", "S", "PLR0913", "C901", "PLR2004", "ERA001", "N", "ARG", "B", "SIM"]
+
+[tool.ruff.lint.pylint]
+max-args = 3
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+# En las pruebas se usan assert y valores literales.
+"tests/**" = ["S101", "PLR2004"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "src"
+files = ["src"]
+exclude = ["src/entry\\.py"]
+
+# --- Límites del monolito modular (ADR-ST-012) -----------------------------------
+
+[tool.importlinter]
+root_packages = ["principal", "modulos", "plataforma"]
+# Hace falta para prohibir paquetes externos (fastapi, starlette) en el dominio.
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas de la app: principal une módulos y plataforma; la plataforma no conoce los módulos"
+type = "layers"
+layers = ["principal", "modulos", "plataforma"]
+
+[[tool.importlinter.contracts]]
+name = "Un módulo solo importa de otro su API pública (su __init__.py)"
+type = "independence"
+modules = ["modulos.*"]
+# Se permite importar el paquete del otro módulo; sus archivos internos siguen prohibidos.
+ignore_imports = ["modulos.** -> modulos.*"]
+unmatched_ignore_imports_alerting = "none"
+
+[[tool.importlinter.contracts]]
+name = "Capas de cada módulo: rutas → servicio | repositorio → dominio"
+type = "layers"
+containers = ["modulos.*"]
+# Entre paréntesis: la capa puede no existir todavía. «|»: servicio y repositorio no se importan entre
+# sí; el servicio usa el puerto del dominio y la ruta le pasa el repositorio (ADR-ST-013).
+layers = ["(rutas)", "(servicio) | (repositorio)", "dominio"]
+
+[[tool.importlinter.contracts]]
+name = "El dominio es Python puro: sin framework web ni runtime de Workers"
+type = "forbidden"
+source_modules = ["modulos.*.dominio"]
+forbidden_modules = ["fastapi", "starlette", "js", "workers"]
+
+# --- Pruebas (ADR-ST-011) -------------------------------------------------------
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "--cov=src --cov-report=term-missing"
+
+[tool.coverage.run]
+# entry.py solo existe dentro de Python Workers (importa el runtime).
+omit = ["src/entry.py"]
+
+[tool.coverage.report]
+# Único umbral del proyecto (ADR-ST-011). El valor se fija con el primer change.
+fail_under = 0

@@ -1,0 +1,32 @@
+node_modules/
+
+# Generados por el Worker y por Vite (ADR-ST-007, ADR-ST-008)
+api/.venv/
+api/.venv-workers/
+api/python_modules/
+api/.wrangler/
+api/state/
+web/dist/
+*.log
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# Secretos locales: nunca se versionan (ADR-ST-008, ADR-ST-009)
+.dev.vars
+.env*
+!.env.example
+
+# Configuración local de cada developer en Claude Code
+.claude/settings.local.json
+
+# Reportes de ZAP (make seguridad)
+tests/zap/
+.schemathesis/
+.hypothesis/
+.coverage
+
+# Skills instaladas desde otros repos con `rulesync install`: se reinstalan desde rulesync.lock (ADR-ST-017)
+.rulesync/**/.curated/

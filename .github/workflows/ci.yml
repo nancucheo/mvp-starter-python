@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Permisos mínimos para todos los jobs (ADR-ST-009)
+permissions:
+  contents: read
+
+# Un push nuevo a la misma rama cancela la ejecución anterior
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reglas-y-specs:
+    name: Reglas y specs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      # Sin vulnerabilidades altas ni críticas en las dependencias (ADR-ST-006)
+      - run: npm audit --audit-level=high
+
+      # Las skills de otros repos (sources de rulesync.jsonc) se instalan según rulesync.lock (ADR-ST-017)
+      - run: npx rulesync install --frozen
+        env:
+          # Sube el límite de la API de GitHub; con contents: read solo lee repos públicos
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # Las skills generadas (.claude/, .agents/) deben coincidir con su fuente en .rulesync/
+      - run: npm run skills:check
+
+      # Todos los changes y specs de OpenSpec deben pasar la validación estricta
+      - run: npm run specs:validate
+
+  app:
+    name: App (lint, pruebas, aceptación y seguridad)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: cp api/.dev.vars.example api/.dev.vars
+
+      # Lockfiles al día y calidad (ADR-ST-009)
+      - run: docker compose run --rm --no-deps api uv lock --check
+      - run: make lint
+      - run: make test
+
+      # El contrato commiteado coincide con el código (ADR-ST-010)
+      - run: make contrato
+
+      # Aceptación, E2E y matriz de permisos; después Schemathesis y ZAP (ADR-ST-011)
+      - run: make acceptance
+      - run: make seguridad
+
+      - name: Detener contenedores
+        if: always()
+        run: docker compose --profile e2e down -v
+
+  # Solo en main y después de que todo pase (ADR-ST-009)
+  deploy:
+    name: Deploy
+    needs: [reglas-y-specs, app]
+    # DEPLOY_HABILITADO es una variable del repo: se activa cuando existan la base D1 y el environment.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HABILITADO == 'true'
+    uses: $/.github/workflows/deploy.yml
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
