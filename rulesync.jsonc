@@ -9,9 +9,12 @@
   // Skills de otros repos, fijadas a un tag (ADR-ST-017). Un producto agrega, por ejemplo:
   // "sources": [
   //   {
-  //     "source": "nancucheo/skills-tools@v1.0.0",
+  //     "source": "https://github.com/nancucheo/skills-tools.git",
+  //     "transport": "git",
+  //     "ref": "v1.0.0",
   //     "skills": ["mvp-lean-inception", "mvp-prototype", "mvp-to-specs"]
   //   }
   // ]
-  // y corre npm run skills:install (escribe rulesync.lock) y npm run skills:generate.
+  // y corre npm run skills:install (escribe rulesync.lock) y npm run skills:generate. El transporte git
+  // no usa la API de GitHub: no depende de un token ni de su límite de consultas.
 }
