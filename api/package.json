@@ -3,6 +3,6 @@
   "private": true,
   "description": "Solo para fijar la versión de wrangler que usa pywrangler (ADR-ST-007: wrangler >= 4.20)",
   "devDependencies": {
-    "wrangler": "4.173.1"
+    "wrangler": "4.174.0"
   }
 }
