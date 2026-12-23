@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@fission-ai/openspec": "2.4.1",
-    "rulesync": "48.0.0"
+    "rulesync": "50.0.0"
   },
   "overrides": {
     "skills": "1.11.0"
