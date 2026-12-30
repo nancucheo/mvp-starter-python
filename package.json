@@ -12,7 +12,7 @@
     "specs:validate": "openspec validate --all --strict"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "2.4.1",
+    "@fission-ai/openspec": "2.4.2",
     "rulesync": "48.0.0"
   },
   "overrides": {
